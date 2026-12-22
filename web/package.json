@@ -1,0 +1,17 @@
+{
+  "name": "web-demo",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "axios": "0.21.0",
+    "lodash": "4.17.15",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@microsoft/eslint-formatter-sarif": "^3.1.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-security": "^3.0.1"
+  }
+}

@@ -1,0 +1,33 @@
+name: CodeGuard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: self-hosted          # your Azure VM runner (it can reach CodeGuard privately)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history for secret scanning
+
+      - name: Install web dependencies (needed for ESLint + dependency scan)
+        run: cd web && npm install --no-audit --no-fund
+
+      - name: Run all scanners and publish to CodeGuard
+        env:
+          CG_URL: ${{ secrets.CG_URL }}
+          CG_API_TOKEN: ${{ secrets.CG_API_TOKEN }}
+          CG_PROJECT: ${{ github.event.repository.name }}
+          CG_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CG_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/codeguard-scan.sh
+
+      - name: Keep raw reports on the GitHub run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-reports
+          path: .codeguard/
