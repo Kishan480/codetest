@@ -102,13 +102,20 @@ DUPARGS=()
 if have jscpd; then
   log "jscpd (duplication)"
   jscpd . --reporters json --output "$OUT/jscpd" --silent --min-lines 5 --min-tokens 50 \
+    --format "python,javascript,jsx,typescript,tsx,java,csharp,go,php,ruby,kotlin,c,cpp,rust,scala,swift" \
     --ignore "**/node_modules/**,**/.git/**,**/bin/**,**/obj/**,**/dist/**,**/build/**,**/.codeguard/**,**/*.min.js,**/package-lock.json,**/*.sarif" || true
   [ -f "$OUT/jscpd/jscpd-report.json" ] && DUPARGS=(-F "duplication=@$OUT/jscpd/jscpd-report.json")
 fi
 
 shopt -s nullglob
 FILES=("$OUT"/*.sarif)
-[ ${#FILES[@]} -eq 0 ] && { log "no SARIF produced; install at least one scanner"; exit 2; }
+if [ ${#FILES[@]} -eq 0 ]; then
+  if [ ${#DUPARGS[@]} -gt 0 ]; then   # duplication-only scan: upload an empty issue list
+    echo '{"version":"2.1.0","runs":[]}' > "$OUT/empty.sarif"; FILES=("$OUT/empty.sarif")
+  else
+    log "no SARIF produced; install at least one scanner"; exit 2
+  fi
+fi
 
 # Code context (+-10 lines around each issue) and git blame (who last changed that line)
 log "collecting code context and git blame"
